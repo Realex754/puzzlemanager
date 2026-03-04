@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Scène 6 - Reconstitution de la Note</title>
+<style>
+    body { font-family: 'Segoe UI', sans-serif; background: #3e2723; color: #eee; padding: 20px; overflow-x: hidden; }
+    
+    .desk { 
+        max-width: 900px; 
+        margin: auto; 
+        position: relative; 
+        min-height: 600px; 
+        background: #5d4037; 
+        border: 15px solid #4e342e;
+        border-radius: 10px;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        padding: 20px;
+    }
+
+    h1 { font-size: 1.1em; color: #d7ccc8; text-align: center; margin-bottom: 40px; }
+    #trigger-bureau { cursor: default; }
+
+    /* La feuille de papier où on assemble */
+    .target-sheet {
+        width: 80%;
+        min-height: 120px;
+        background: #fff;
+        margin: 20px auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        padding: 30px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid #ddd;
+    }
+
+    /* Les morceaux déchirés éparpillés */
+    .pieces-area {
+        margin-top: 50px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .fragment {
+        background: #fdf5e6;
+        color: #222;
+        padding: 10px 15px;
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 3px 3px 5px rgba(0,0,0,0.4);
+        border: 1px solid #e0d5c0;
+        user-select: none;
+        position: relative;
+        /* Effet bord déchiré simple */
+        clip-path: polygon(0% 5%, 15% 0%, 35% 8%, 55% 2%, 75% 10%, 100% 4%, 95% 45%, 100% 85%, 85% 100%, 55% 92%, 35% 98%, 15% 90%, 0% 95%, 4% 50%);
+    }
+
+    /* Rotations aléatoires initiales */
+    .frag1 { transform: rotate(-5deg); }
+    .frag2 { transform: rotate(3deg); }
+    .frag3 { transform: rotate(-2deg); }
+    .frag4 { transform: rotate(6deg); }
+    .frag5 { transform: rotate(-4deg); }
+
+    /* Style quand le morceau est "collé" sur la feuille */
+    .target-sheet .fragment {
+        transform: rotate(0deg) !important;
+        box-shadow: none;
+        border: none;
+        background: transparent;
+        clip-path: none;
+        padding: 5px;
+    }
+
+    /* Agenda caché */
+    #agenda-box {
+        display: none;
+        background: #fff9c4;
+        color: #333;
+        padding: 15px;
+        position: absolute;
+        top: 60px;
+        right: 20px;
+        width: 250px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        border-left: 10px solid #fbc02d;
+        z-index: 10;
+        font-family: 'Comic Sans MS', cursive;
+    }
+
+    .footer-note { position: absolute; bottom: 10px; right: 10px; font-size: 0.6em; color: #4e342e; }
+
+    .show { display: block !important; }
+</style>
+</head>
+<body>
+
+<div class="desk">
+    <h1>🗄️ SCÈNE 6 — <span id="trigger-bureau" onclick="toggleAgenda()">Bureau</span> du Manager</h1>
+
+    <div id="agenda-box">
+        <strong>📅 Notes Agenda :</strong><br>
+        12/02 – Entretien final C.D.<br>
+        📧 "Dès validation des réf, feu vert."
+    </div>
+
+    <div class="target-sheet" id="sheet" onclick="resetPuzzle()" title="Cliquer sur la feuille pour tout retirer">
+        </div>
+
+    <p style="text-align: center; font-size: 0.9em; color: #bcaaa4;">Cliquez sur les morceaux pour reconstituer la note sur la feuille blanche.</p>
+
+    <div class="pieces-area" id="pile">
+        <span class="fragment frag1" onclick="assemble(this)">confirmées — </span>
+        <span class="fragment frag2" onclick="assemble(this)">avec C.D.</span>
+        <span class="fragment frag3" onclick="assemble(this)">si références </span>
+        <span class="fragment frag4" onclick="assemble(this)">entretien du 12/02 </span>
+        <span class="fragment frag5" onclick="assemble(this)">Validation OK </span>
+    </div>
+
+    <div class="footer-note">15/02 – Entretien avec M.L.</div>
+</div>
+
+<script>
+    const solution = "Validation OK si références confirmées — entretien du 12/02 avec C.D.";
+
+    function assemble(el) {
+        const sheet = document.getElementById('sheet');
+        const pile = document.getElementById('pile');
+        
+        if (el.parentElement.id === 'pile') {
+            sheet.appendChild(el);
+        } else {
+            pile.appendChild(el);
+        }
+        checkWin();
+    }
+
+    function toggleAgenda() {
+        document.getElementById('agenda-box').classList.toggle('show');
+    }
+
+    function resetPuzzle() {
+        const sheet = document.getElementById('sheet');
+        const pile = document.getElementById('pile');
+        while (sheet.firstChild) {
+            pile.appendChild(sheet.firstChild);
+        }
+    }
+
+    function checkWin() {
+        const assembled = Array.from(document.getElementById('sheet').children);
+        const text = assembled.map(p => p.innerText.trim()).join(' ');
+        
+        if (text === solution) {
+            setTimeout(() => {
+                alert("La note est complète ! C'est bien C.D qui a été validée le 12/02.");
+                document.getElementById('sheet').style.border = "2px solid #2ecc71";
+            }, 300);
+        }
+    }
+</script>
+
+</body>
+</html>
